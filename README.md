@@ -25,3 +25,13 @@ Objetivo: enviar uma imagem, receber a legenda, traduzir para português, ouvir 
 Rejeitados nos testes: `suno/bark-small` (cerca de 242 s para 10 s de áudio e qualidade reprovada na escuta) e `Qwen2.5-1.5B-Instruct` (mais lento e com erro factual).
 
 Medições brutas: `docs/evidencias/e1/`.
+
+## Como executar (etapa E2)
+
+Requisito: Docker Desktop.
+
+```
+docker compose up --build
+```
+
+Abra http://localhost:8080 e escolha uma imagem JPG, PNG ou WebP de até 8 MB. Na primeira vez o navegador baixa o modelo do Hugging Face e depois o reutiliza do cache.
