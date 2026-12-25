@@ -10,19 +10,22 @@ Objetivo: enviar uma imagem, receber a legenda, traduzir para português, ouvir 
 | --- | --- | --- |
 | E1 | Teste dos modelos e medição de tempo e memória | concluída |
 | E2 | Interface React com legenda no navegador | concluída |
-| E3 a E9 | Tradução, voz, base de conhecimento, containers, documentação e vídeo | a fazer |
+| E3 | Tradução no backend Node.js | em validação |
+| E4 a E9 | Voz, base de conhecimento, containers, documentação e vídeo | a fazer |
 
 ## Modelos escolhidos
 
 | Função | Modelo | Fonte |
 | --- | --- | --- |
 | Legenda | Xenova/vit-gpt2-image-captioning | Hugging Face |
-| Tradução | Xenova/m2m100_418M | Hugging Face |
+| Tradução | Xenova/opus-mt-en-ROMANCE (q8, pt-BR) | Hugging Face |
 | Busca | Xenova/multilingual-e5-small | Hugging Face |
 | Resposta | onnx-community/Qwen2.5-0.5B-Instruct | Hugging Face |
 | Voz | Kokoro-82M, voz pf_dora | Hugging Face / kokoro-onnx |
 
 Rejeitados nos testes: `suno/bark-small` (cerca de 242 s para 10 s de áudio e qualidade reprovada na escuta) e `Qwen2.5-1.5B-Instruct` (mais lento e com erro factual).
+
+A tradução começou com `Xenova/m2m100_418M` (q8), trocado na E3: em 10 legendas de teste errou o sentido em 7. O `opus-mt-en-ROMANCE` errou em 1 ("sink" virou "lava-louça") e levou de 0,3 a 0,4 s por frase, contra 1,3 a 2,1 s.
 
 Medições brutas: `docs/evidencias/e1/`.
 

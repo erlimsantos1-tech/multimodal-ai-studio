@@ -1,18 +1,39 @@
-import { env, pipeline } from '@huggingface/transformers';
+import { AutoModelForSeq2SeqLM, AutoTokenizer, Tensor, env } from '@huggingface/transformers';
 
-const MODELO = 'Xenova/m2m100_418M';
+const MODELO = 'Xenova/opus-mt-en-ROMANCE';
+const IDIOMA = '>>pt_br<<';
 env.cacheDir = process.env.MODELOS_DIR ?? './.modelos';
 
-export function criarTradutor() {
-  let modelo = null;
+async function carregarDoHub() {
   return {
-    pronto: () => modelo !== null,
+    tokenizador: await AutoTokenizer.from_pretrained(MODELO),
+    modelo: await AutoModelForSeq2SeqLM.from_pretrained(MODELO, { dtype: 'q8' }),
+  };
+}
+
+const tensor = (valores) => new Tensor('int64', BigInt64Array.from(valores, BigInt), [1, valores.length]);
+
+export function criarTradutor(carregarPartes = carregarDoHub) {
+  let partes = null;
+  let idioma;
+  return {
+    pronto: () => partes !== null,
     async carregar() {
-      modelo = await pipeline('translation', MODELO, { dtype: 'q8' });
+      const carregadas = await carregarPartes();
+      idioma = carregadas.tokenizador.convert_tokens_to_ids(IDIOMA);
+      if (idioma === undefined) throw new Error(`O modelo não conhece o código ${IDIOMA}`);
+      partes = carregadas;
     },
     async traduzir(texto) {
-      const [saida] = await modelo(texto, { src_lang: 'en', tgt_lang: 'pt' });
-      return saida.translation_text.trim();
+      // O Transformers.js 4.3.2 trata o código de idioma do Marian como texto comum,
+      // por isso o id é colocado direto na frente dos tokens.
+      const ids = [idioma, ...partes.tokenizador.encode(texto)];
+      const saida = await partes.modelo.generate({
+        input_ids: tensor(ids),
+        attention_mask: tensor(ids.map(() => 1)),
+        max_new_tokens: 256,
+      });
+      return partes.tokenizador.batch_decode(saida, { skip_special_tokens: true })[0].trim();
     },
   };
 }
