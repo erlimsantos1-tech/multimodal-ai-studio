@@ -11,7 +11,8 @@ Objetivo: enviar uma imagem, receber a legenda, traduzir para português, ouvir 
 | E1 | Teste dos modelos e medição de tempo e memória | concluída |
 | E2 | Interface React com legenda no navegador | concluída |
 | E3 | Tradução no backend Node.js | concluída |
-| E4 a E9 | Voz, base de conhecimento, containers, documentação e vídeo | a fazer |
+| E4 | Voz no serviço Python/Flask | em validação |
+| E5 a E9 | Base de conhecimento, containers, documentação e vídeo | a fazer |
 
 ## Modelos escolhidos
 
@@ -51,3 +52,10 @@ Abra http://localhost:8080 e escolha uma imagem JPG, PNG ou WebP de até 8 MB. N
 
 `POST /api/traduzir` com `{"texto": "a cat"}` devolve `{"traducao": "...", "segundos": 0.0}`. Limite de 500 caracteres.
 `GET /api/saude` responde 200 quando o tradutor está pronto.
+`POST /api/audio` com `{"texto": "um gato"}` devolve um arquivo WAV. O Node repassa o pedido ao serviço Flask (`POST /tts`), que não tem porta publicada.
+
+## Voz
+
+O serviço `tts` usa Kokoro-82M (voz `pf_dora`, português do Brasil). Ele divide o texto em frases, gera uma síntese por vez, limita a fila a 4 pedidos e guarda até 200 áudios em cache. O modelo entra na imagem, com conferência por SHA-256.
+
+Licenças: Kokoro-82M é Apache 2.0, kokoro-onnx é MIT e a conversão de texto em fonemas usa espeak-ng (GPL-3.0).

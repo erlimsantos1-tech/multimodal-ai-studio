@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { TIPOS, validarImagem } from './imagem.js';
 import { traduzir } from './traducao.js';
+import Narracao from './Narracao.jsx';
 
 export default function App() {
   const [url, setUrl] = useState(null);
@@ -96,6 +97,7 @@ export default function App() {
             {traducao.fase === 'erro' && <p className="erro">Não consegui traduzir. {traducao.detalhe}</p>}
           </section>
         )}
+        {traducao?.fase === 'pronto' && <Narracao texto={traducao.traducao} />}
         {estado.fase === 'erro' && <p className="erro">{estado.mensagem}</p>}
         {estado.detalhe && <p className="sub">Detalhe técnico: {estado.detalhe}</p>}
       </div>

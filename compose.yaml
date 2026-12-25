@@ -10,11 +10,26 @@ services:
     build: ./api
     restart: on-failure
     mem_limit: 4g
+    environment:
+      TTS_URL: http://tts:5000
     volumes:
       - modelos:/models
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/saude').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 15s
       start_period: 10m
+  # Voz em Python/Flask. Sem porta publicada: só o Node fala com ela.
+  tts:
+    build: ./tts
+    restart: on-failure
+    mem_limit: 1g
+    volumes:
+      - audios:/audios
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/saude')"]
+      interval: 15s
+      start_period: 1m
+
 volumes:
   modelos:
+  audios:
