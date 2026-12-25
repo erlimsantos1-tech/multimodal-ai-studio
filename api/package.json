@@ -1,0 +1,13 @@
+{
+  "name": "multimodal-studio-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/servidor.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "express": "^5.1.0"
+  }
+}

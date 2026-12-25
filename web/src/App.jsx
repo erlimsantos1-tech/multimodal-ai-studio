@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { TIPOS, validarImagem } from './imagem.js';
+import { traduzir } from './traducao.js';
 
 export default function App() {
   const [url, setUrl] = useState(null);
   const [estado, setEstado] = useState({ fase: 'vazio' });
+  const [traducao, setTraducao] = useState(null);
   const worker = useRef(null);
   const pedido = useRef(0);
 
@@ -13,7 +15,10 @@ export default function App() {
       if (data.id !== undefined && data.id !== pedido.current) return; // resposta de imagem antiga
       if (data.tipo === 'download') setEstado({ fase: 'download', ...data });
       if (data.tipo === 'gerando') setEstado({ fase: 'gerando' });
-      if (data.tipo === 'legenda') setEstado({ fase: 'pronto', ...data });
+      if (data.tipo === 'legenda') {
+        setEstado({ fase: 'pronto', ...data });
+        pedirTraducao(data.texto, data.id);
+      }
       if (data.tipo === 'erro') setEstado({ fase: 'erro', mensagem: 'Não consegui gerar a legenda. Verifique a internet e envie a imagem de novo.', detalhe: data.mensagem });
     };
     w.onerror = () => setEstado({ fase: 'erro', mensagem: 'Falha ao iniciar o processamento no navegador.' });
@@ -23,10 +28,25 @@ export default function App() {
 
   useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
 
+  async function pedirTraducao(texto, id) {
+    const cancelado = () => id !== pedido.current;
+    setTraducao({ fase: 'traduzindo' });
+    try {
+      const saida = await traduzir(texto, {
+        cancelado,
+        aoAguardar: () => !cancelado() && setTraducao({ fase: 'aguardando' }),
+      });
+      if (!cancelado()) setTraducao({ fase: 'pronto', ...saida });
+    } catch (erro) {
+      if (!cancelado()) setTraducao({ fase: 'erro', detalhe: erro.message });
+    }
+  }
+
   function escolher(evento) {
     const arquivo = evento.target.files?.[0];
     if (!arquivo) return;
     pedido.current += 1;
+    setTraducao(null);
     const erro = validarImagem(arquivo);
     if (erro) {
       setUrl(null);
@@ -42,7 +62,7 @@ export default function App() {
   return (
     <main>
       <h1>Multimodal AI Studio</h1>
-      <p className="sub">A imagem é processada no seu navegador e não é enviada a nenhum servidor.</p>
+      <p className="sub">A imagem é processada no seu navegador e não é enviada a nenhum servidor. Só o texto da legenda vai para a API de tradução.</p>
 
       <label className="botao">
         Escolher imagem
@@ -60,6 +80,20 @@ export default function App() {
             <h2>Legenda (inglês)</h2>
             <p className="legenda" lang="en">{estado.texto}</p>
             <p className="sub">Gerada em {estado.segundos.toFixed(1)} s</p>
+          </section>
+        )}
+        {traducao && (
+          <section>
+            <h2>Tradução (português)</h2>
+            {traducao.fase === 'traduzindo' && <p>Traduzindo...</p>}
+            {traducao.fase === 'aguardando' && <p>O tradutor ainda está carregando. Na primeira vez ele é baixado.</p>}
+            {traducao.fase === 'pronto' && (
+              <>
+                <p className="legenda">{traducao.traducao}</p>
+                <p className="sub">Traduzida em {traducao.segundos.toFixed(1)} s</p>
+              </>
+            )}
+            {traducao.fase === 'erro' && <p className="erro">Não consegui traduzir. {traducao.detalhe}</p>}
           </section>
         )}
         {estado.fase === 'erro' && <p className="erro">{estado.mensagem}</p>}
