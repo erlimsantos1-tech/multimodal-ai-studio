@@ -1,5 +1,5 @@
 import { AutoModelForSeq2SeqLM, AutoTokenizer, Tensor, env } from '@huggingface/transformers';
-import { prepararLegenda } from './preparar.js';
+import { ajustarTraducao, prepararLegenda } from './preparar.js';
 
 const MODELO = 'Xenova/opus-mt-en-ROMANCE';
 const IDIOMA = '>>pt_br<<';
@@ -34,7 +34,7 @@ export function criarTradutor(carregarPartes = carregarDoHub) {
         attention_mask: tensor(ids.map(() => 1)),
         max_new_tokens: 256,
       });
-      return partes.tokenizador.batch_decode(saida, { skip_special_tokens: true })[0].trim();
+      return ajustarTraducao(partes.tokenizador.batch_decode(saida, { skip_special_tokens: true })[0].trim());
     },
   };
 }

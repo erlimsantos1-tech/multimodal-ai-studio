@@ -36,6 +36,8 @@ Escolha do tradutor (E3), em 10 legendas de teste:
 
 Antes de traduzir, a API remove "sitting", "laying" e "lying" quando não há pessoa ou animal na frase, para evitar "bananas sentadas". A legenda em inglês exibida não muda.
 
+Dois ajustes medidos com o modelo em execução: "watermelon" não está no vocabulário do opus-mt (é quebrada em `water`+`melo`+`n` e saía como "um pouco de água"), então a palavra é trocada por "melancia" antes da tradução; e o artigo de "morango" e "maracujá" é corrigido depois ("uma morango" para "um morango"). É um glossário pontual: outras palavras fora do vocabulário podem falhar do mesmo modo.
+
 Limitação conhecida: desvios pequenos de português, como "um grupo de pessoas sentados".
 
 Escolha do modelo de legenda, em 8 fotos de frutas (assunto principal correto, tempo no Node, CPU):
@@ -43,7 +45,7 @@ Escolha do modelo de legenda, em 8 fotos de frutas (assunto principal correto, t
 | Modelo | Acertos | Tempo por foto |
 | --- | --- | --- |
 | Xenova/vit-gpt2-image-captioning (q8) | 2 de 8 | 0,9 a 1,6 s |
-| Florence-2-base-ft (q8), em validação no navegador | 6 de 8 | 5,5 a 7,6 s |
+| Florence-2-base-ft (q8) | 6 de 8 | 5,5 a 7,6 s (Node), 11,3 s no navegador (1 medição) |
 
 Falhas do Florence-2: não identificou caju nem maracujá.
 

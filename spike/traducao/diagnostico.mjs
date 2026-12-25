@@ -21,6 +21,11 @@ const FRASES = [
   'A cupcake on a table.',
   'A skateboard on the floor.',
   'A toothbrush on a sink.',
+  // 4) conferir a correcao em outras construcoes
+  'a watermelon on a table.',
+  'Two watermelons on a table.',
+  'A slice of watermelon.',
+  'A glass of watermelon juice.',
 ];
 
 const tradutor = criarTradutor();
