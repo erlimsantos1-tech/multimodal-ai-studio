@@ -10,3 +10,5 @@ __pycache__/
 /spike/log.txt
 /spike/resultados/
 .modelos/
+spike/legenda/fotos/*
+!spike/legenda/fotos/LEIA.txt
