@@ -61,3 +61,18 @@ test('responde com o contexto encontrado e recusa abaixo do limiar', async () =>
   assert.deepEqual([fora.resposta, fora.gerada], [RECUSA, false]);
   assert.equal(recebidas.length, 1);
 });
+
+test('deixa fora do contexto os trechos distantes do melhor', async () => {
+  const base = { buscar: async () => [
+    { fonte: 'a.md', texto: 'A', semelhanca: 0.9 },
+    { fonte: 'b.md', texto: 'B', semelhanca: 0.88 },
+    { fonte: 'c.md', texto: 'C', semelhanca: 0.8 },
+  ] };
+  const contextos = [];
+  const gerar = async (mensagens) => (contextos.push(mensagens[1].content), 'ok');
+  const perto = await criarRag({ base, gerar, limiar: 0.5, margem: 0.03 }).responder('p');
+  await criarRag({ base, gerar, limiar: 0.5, margem: 0 }).responder('p');
+  await criarRag({ base, gerar, limiar: 0.5 }).responder('p');
+  assert.deepEqual(contextos, ['Contexto: A\nB\nPergunta: p', 'Contexto: A\nPergunta: p', 'Contexto: A\nB\nC\nPergunta: p']);
+  assert.deepEqual(perto.trechos.map((trecho) => trecho.fonte), ['a.md', 'b.md']);
+});

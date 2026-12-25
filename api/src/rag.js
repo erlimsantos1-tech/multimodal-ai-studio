@@ -61,17 +61,20 @@ export function criarBase(embutir, caminho = ':memory:') {
 }
 
 // gerar(mensagens) devolve o texto da resposta. Abaixo do limiar, o modelo nem é chamado.
-export function criarRag({ base, gerar, limiar }) {
+// Só entram no contexto os trechos a até `margem` de semelhança do melhor: os demais
+// são de outro assunto e confundem um modelo pequeno.
+export function criarRag({ base, gerar, limiar, margem = Infinity, instrucao = INSTRUCAO }) {
   return {
     async responder(pergunta) {
       const trechos = await base.buscar(pergunta);
       if (!trechos.length || trechos[0].semelhanca < limiar) return { resposta: RECUSA, trechos, gerada: false };
-      const contexto = trechos.map((trecho) => trecho.texto).join('\n');
+      const usados = trechos.filter((trecho) => trechos[0].semelhanca - trecho.semelhanca <= margem);
+      const contexto = usados.map((trecho) => trecho.texto).join('\n');
       const resposta = await gerar([
-        { role: 'system', content: INSTRUCAO },
+        { role: 'system', content: instrucao },
         { role: 'user', content: `Contexto: ${contexto}\nPergunta: ${pergunta}` },
       ]);
-      return { resposta: resposta.trim(), trechos, gerada: true };
+      return { resposta: resposta.trim(), trechos: usados, gerada: true };
     },
   };
 }
