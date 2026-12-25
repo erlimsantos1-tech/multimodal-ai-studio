@@ -28,7 +28,7 @@ Rejeitados nos testes: `suno/bark-small` (cerca de 242 s para 10 s de áudio e q
 
 Escolha do tradutor (E3), em 10 legendas de teste:
 
-| Modelo | Erros de sentido | Tempo por frase |
+| Modelo | Erros de sentido (10 legendas de teste) | Tempo por frase |
 | --- | --- | --- |
 | Xenova/m2m100_418M (q8) | 7 | 1,3 a 2,1 s |
 | Xenova/opus-mt-en-ROMANCE (q8) | 1 | 0,3 a 0,4 s |
