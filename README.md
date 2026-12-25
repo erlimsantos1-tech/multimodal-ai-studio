@@ -10,7 +10,7 @@ Objetivo: enviar uma imagem, receber a legenda, traduzir para português, ouvir 
 | --- | --- | --- |
 | E1 | Teste dos modelos e medição de tempo e memória | concluída |
 | E2 | Interface React com legenda no navegador | concluída |
-| E3 | Tradução no backend Node.js | em validação |
+| E3 | Tradução no backend Node.js | concluída |
 | E4 a E9 | Voz, base de conhecimento, containers, documentação e vídeo | a fazer |
 
 ## Modelos escolhidos
