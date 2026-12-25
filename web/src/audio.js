@@ -1,12 +1,12 @@
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // Pede o áudio à API. Repete enquanto o serviço de voz ainda está subindo (502 ou 503).
-export async function pedirAudio(texto, { cancelado, tentativas = 24, intervalo = 5000, buscar = fetch } = {}) {
+export async function pedirAudio(texto, { idioma = 'pt', cancelado, tentativas = 24, intervalo = 5000, buscar = fetch } = {}) {
   for (let i = 0; i < tentativas && !cancelado?.(); i += 1) {
     const resposta = await buscar('/api/audio', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ texto }),
+      body: JSON.stringify({ texto, idioma }),
     });
     if (resposta.ok) {
       return {

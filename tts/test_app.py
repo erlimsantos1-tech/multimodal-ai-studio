@@ -11,8 +11,8 @@ class ServicoDeVoz(unittest.TestCase):
         self.pasta = tempfile.TemporaryDirectory()
         self.frases = []
 
-        def falso(frase):
-            self.frases.append(frase)
+        def falso(frase, idioma):
+            self.frases.append((idioma, frase))
             return np.zeros(2400, dtype=np.float32), 24000
 
         self.cliente = criar_app(falso, self.pasta.name).test_client()
@@ -33,7 +33,14 @@ class ServicoDeVoz(unittest.TestCase):
         self.assertEqual(primeira.mimetype, "audio/wav")
         self.assertEqual(primeira.data[:4], b"RIFF")
         self.assertEqual((primeira.headers["X-Cache"], segunda.headers["X-Cache"]), ("nao", "sim"))
-        self.assertEqual(self.frases, ["Um gato.", "Outro gato."])
+        self.assertEqual(self.frases, [("pt", "Um gato."), ("pt", "Outro gato.")])
+
+    def test_troca_a_voz_pelo_idioma_sem_misturar_o_cache(self):
+        self.pedir({"texto": "Un gato."})
+        espanhol = self.pedir({"texto": "Un gato.", "idioma": "es"})
+        self.assertEqual(espanhol.headers["X-Cache"], "nao")
+        self.assertEqual(self.frases, [("pt", "Un gato."), ("es", "Un gato.")])
+        self.assertEqual(self.pedir({"texto": "Un gato.", "idioma": "xx"}).status_code, 400)
 
     def test_recusa_texto_vazio_longo_ou_de_outro_tipo(self):
         self.assertEqual(self.pedir({"texto": "  "}).status_code, 400)

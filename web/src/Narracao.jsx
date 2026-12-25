@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { pedirAudio } from './audio.js';
 
-export default function Narracao({ texto }) {
+export default function Narracao({ texto, idioma }) {
   const [estado, setEstado] = useState({ fase: 'gerando' });
 
   useEffect(() => {
     let cancelado = false;
     let url;
     setEstado({ fase: 'gerando' });
-    pedirAudio(texto, { cancelado: () => cancelado })
+    pedirAudio(texto, { idioma, cancelado: () => cancelado })
       .then(({ arquivo, segundos, doCache }) => {
         if (cancelado) return;
         url = URL.createObjectURL(arquivo);
@@ -19,7 +19,7 @@ export default function Narracao({ texto }) {
       cancelado = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [texto]);
+  }, [texto, idioma]);
 
   return (
     <section>

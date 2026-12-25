@@ -1,4 +1,5 @@
 import express from 'express';
+import { lerIdioma } from './idiomas.js';
 
 export const LIMITE_CARACTERES = 500;
 
@@ -20,11 +21,13 @@ export function criarApp(tradutor, { urlVoz = process.env.TTS_URL ?? 'http://127
     if (texto.length > LIMITE_CARACTERES) {
       return res.status(413).json({ erro: `O texto passa de ${LIMITE_CARACTERES} caracteres.` });
     }
+    const idioma = lerIdioma(req.body.idioma);
+    if (!idioma) return res.status(400).json({ erro: 'Idioma não atendido.' });
     if (!tradutor.pronto()) return res.status(503).json({ erro: 'O tradutor ainda está carregando.' });
 
     const trabalho = fila.then(async () => {
       const inicio = performance.now();
-      const traducao = await tradutor.traduzir(texto);
+      const traducao = await tradutor.traduzir(texto, idioma);
       return { traducao, segundos: (performance.now() - inicio) / 1000 };
     });
     fila = trabalho.catch(() => {});
@@ -45,13 +48,16 @@ export function criarApp(tradutor, { urlVoz = process.env.TTS_URL ?? 'http://127
       return res.status(413).json({ erro: `O texto passa de ${LIMITE_CARACTERES} caracteres.` });
     }
 
+    const idioma = lerIdioma(req.body.idioma);
+    if (!idioma) return res.status(400).json({ erro: 'Idioma não atendido.' });
+
     let resposta;
     let audio;
     try {
       resposta = await fetch(`${urlVoz}/tts`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ texto }),
+        body: JSON.stringify({ texto, idioma }),
         signal: AbortSignal.timeout(110_000),
       });
       audio = Buffer.from(await resposta.arrayBuffer());

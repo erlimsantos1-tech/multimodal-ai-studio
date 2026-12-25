@@ -1,4 +1,4 @@
-"""Serviço de voz: recebe texto em português e devolve um arquivo WAV (Kokoro-82M)."""
+"""Serviço de voz: recebe texto em português ou espanhol e devolve um arquivo WAV (Kokoro-82M)."""
 import hashlib
 import os
 import re
@@ -11,7 +11,7 @@ import soundfile as sf
 from flask import Flask, jsonify, request, send_file
 
 LIMITE_CARACTERES = 500
-VOZ = "pf_dora"
+VOZES = {"pt": ("pf_dora", "pt-br"), "es": ("ef_dora", "es")}  # idioma: (voz do Kokoro, pronúncia)
 MAXIMO_NA_FILA = 4
 MAXIMO_NO_CACHE = 200
 PAUSA_SEGUNDOS = 0.2
@@ -22,7 +22,7 @@ def dividir_frases(texto):
 
 
 def criar_app(sintetizar, pasta_cache):
-    """`sintetizar(frase)` devolve (amostras, taxa). É injetado para testar sem o modelo."""
+    """`sintetizar(frase, idioma)` devolve (amostras, taxa). É injetado para testar sem o modelo."""
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 10 * 1024
     cache = Path(pasta_cache).resolve()
@@ -30,10 +30,10 @@ def criar_app(sintetizar, pasta_cache):
     trava = threading.Lock()  # uma síntese por vez, para não disputar CPU e memória
     fila = threading.BoundedSemaphore(MAXIMO_NA_FILA)
 
-    def gravar(texto, destino):
+    def gravar(texto, idioma, destino):
         partes, taxa = [], None
         for frase in dividir_frases(texto):
-            amostras, taxa = sintetizar(frase)
+            amostras, taxa = sintetizar(frase, idioma)
             if partes:
                 partes.append(np.zeros(int(taxa * PAUSA_SEGUNDOS), dtype=amostras.dtype))
             partes.append(amostras)
@@ -57,9 +57,12 @@ def criar_app(sintetizar, pasta_cache):
             return jsonify(erro="Informe o texto a narrar."), 400
         if len(texto) > LIMITE_CARACTERES:
             return jsonify(erro=f"O texto passa de {LIMITE_CARACTERES} caracteres."), 413
+        idioma = corpo.get("idioma", "pt")
+        if not isinstance(idioma, str) or idioma not in VOZES:
+            return jsonify(erro="Idioma não atendido."), 400
 
         inicio = time.perf_counter()
-        nome = hashlib.sha256(f"{VOZ}|{texto}".encode()).hexdigest()
+        nome = hashlib.sha256(f"{VOZES[idioma][0]}|{texto}".encode()).hexdigest()
         destino = cache / f"{nome}.wav"
         do_cache = destino.exists()
         if not do_cache:
@@ -68,7 +71,7 @@ def criar_app(sintetizar, pasta_cache):
             try:
                 with trava:
                     if not destino.exists():
-                        gravar(texto, destino)
+                        gravar(texto, idioma, destino)
             except Exception:
                 app.logger.exception("falha na síntese")
                 return jsonify(erro="Não consegui gerar o áudio."), 500

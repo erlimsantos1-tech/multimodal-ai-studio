@@ -13,3 +13,13 @@ test('espera o modelo carregar e devolve a tradução', async () => {
 test('não insiste em erro definitivo', async () => {
   await assert.rejects(traduzir('a cat', { buscar: async () => resposta(500) }), /500/);
 });
+
+test('envia o texto editado e o idioma escolhido', async () => {
+  let corpo;
+  const buscar = async (_url, opcoes) => {
+    corpo = JSON.parse(opcoes.body);
+    return resposta(200, { traducao: 'un perro' });
+  };
+  await traduzir('a dog', { idioma: 'es', buscar });
+  assert.deepEqual(corpo, { texto: 'a dog', idioma: 'es' });
+});

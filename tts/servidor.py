@@ -3,15 +3,16 @@ import os
 from kokoro_onnx import Kokoro
 from waitress import serve
 
-from app import VOZ, criar_app
+from app import VOZES, criar_app
 
 PASTA = os.environ.get("MODELOS_DIR", "/models")
 
 kokoro = Kokoro(f"{PASTA}/kokoro-v1.0.onnx", f"{PASTA}/voices-v1.0.bin")
 
 
-def sintetizar(frase):
-    return kokoro.create(frase, voice=VOZ, speed=1.0, lang="pt-br")
+def sintetizar(frase, idioma):
+    voz, pronuncia = VOZES[idioma]
+    return kokoro.create(frase, voice=voz, speed=1.0, lang=pronuncia)
 
 
 app = criar_app(sintetizar, os.environ.get("AUDIO_DIR", "/audios"))
