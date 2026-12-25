@@ -18,7 +18,7 @@ Objetivo: enviar uma imagem, receber a legenda, traduzir para português, ouvir 
 
 | Função | Modelo | Fonte |
 | --- | --- | --- |
-| Legenda | Xenova/vit-gpt2-image-captioning | Hugging Face |
+| Legenda | onnx-community/Florence-2-base-ft (q8, MIT) | Hugging Face |
 | Tradução | Xenova/opus-mt-en-ROMANCE (fp32, pt-BR) | Hugging Face |
 | Busca | Xenova/multilingual-e5-small | Hugging Face |
 | Resposta | onnx-community/Qwen2.5-0.5B-Instruct | Hugging Face |
@@ -37,6 +37,15 @@ Escolha do tradutor (E3), em 10 legendas de teste:
 Antes de traduzir, a API remove "sitting", "laying" e "lying" quando não há pessoa ou animal na frase, para evitar "bananas sentadas". A legenda em inglês exibida não muda.
 
 Limitação conhecida: desvios pequenos de português, como "um grupo de pessoas sentados".
+
+Escolha do modelo de legenda, em 8 fotos de frutas (assunto principal correto, tempo no Node, CPU):
+
+| Modelo | Acertos | Tempo por foto |
+| --- | --- | --- |
+| Xenova/vit-gpt2-image-captioning (q8) | 2 de 8 | 0,9 a 1,6 s |
+| Florence-2-base-ft (q8), em validação no navegador | 6 de 8 | 5,5 a 7,6 s |
+
+Falhas do Florence-2: não identificou caju nem maracujá.
 
 Medições brutas: `docs/evidencias/e1/`.
 
