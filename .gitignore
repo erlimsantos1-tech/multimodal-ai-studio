@@ -1,0 +1,11 @@
+node_modules/
+dist/
+__pycache__/
+.env
+*.log
+/ambiente.txt
+/disco.txt
+/docker.txt
+/desktop.ini
+/spike/log.txt
+/spike/resultados/

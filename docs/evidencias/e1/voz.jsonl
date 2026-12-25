@@ -1,0 +1,4 @@
+{"teste": "carga", "carga_s": 1.6, "pico_mb": 470}
+{"teste": "curta", "inferencia_s": 2.9, "audio_s": 1.7, "pico_mb": 502}
+{"teste": "media", "inferencia_s": 5.3, "audio_s": 4.4, "pico_mb": 547}
+{"teste": "longa", "inferencia_s": 5.6, "audio_s": 6.6, "pico_mb": 597}

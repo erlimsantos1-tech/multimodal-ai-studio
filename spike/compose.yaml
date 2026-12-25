@@ -1,0 +1,20 @@
+# Etapa E1: testa os cinco modelos, um de cada vez, e grava tempo e memória.
+name: mm-spike
+services:
+  node:
+    build: ./node
+    volumes:
+      - modelos:/models
+      - ./resultados:/out
+  tts:
+    build: ./tts
+    depends_on:
+      node:
+        condition: service_completed_successfully
+    environment:
+      HF_HOME: /models/hf
+    volumes:
+      - modelos:/models
+      - ./resultados:/out
+volumes:
+  modelos:

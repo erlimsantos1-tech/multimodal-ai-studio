@@ -1,0 +1,4 @@
+{"teste":"legenda","modelo":"Xenova/vit-gpt2-image-captioning","dtype":"q8","carga_s":34.4,"saida":[{"generated_text":"a cat laying on a couch with a cat laying on it"}],"inferencia_s":3.6,"ok":true,"pico_mb":1040}
+{"teste":"traducao","modelo":"Xenova/m2m100_418M","dtype":"q8","carga_s":74.7,"saida":[{"translation_text":"Um gato que está em um sofá com outro gato."}],"inferencia_s":2.7,"ok":true,"pico_mb":1937}
+{"teste":"embeddings","modelo":"Xenova/multilingual-e5-small","dtype":"q8","carga_s":21.2,"saida":{"dimensoes":[1,384]},"inferencia_s":0,"ok":true,"pico_mb":661}
+{"teste":"resposta","modelo":"onnx-community/Qwen2.5-0.5B-Instruct","dtype":"q4","carga_s":118.1,"saida":"O processo de fotossíntese é chamado da fotofotossíntese ou fotoperfusion, e é um método utilizado por muitos organismos para convertir luz em energia química. Esta fotossíntese ocorre principalmente na vida das plantas, onde","inferencia_s":9.3,"ok":true,"pico_mb":2306}

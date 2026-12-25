@@ -1,0 +1,21 @@
+# Etapa E1b: compara os dois modelos de resposta e mede a voz Kokoro.
+name: mm-spike
+services:
+  resposta:
+    image: mm-spike-node
+    pull_policy: never
+    command: ["node", "resposta.mjs"]
+    volumes:
+      - modelos:/models
+      - ./resultados:/out
+      - ./node/resposta.mjs:/app/resposta.mjs:ro
+  voz:
+    build: ./voz
+    depends_on:
+      resposta:
+        condition: service_completed_successfully
+    volumes:
+      - modelos:/models
+      - ./resultados:/out
+volumes:
+  modelos:
