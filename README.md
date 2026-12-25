@@ -56,6 +56,6 @@ Abra http://localhost:8080 e escolha uma imagem JPG, PNG ou WebP de até 8 MB. N
 
 ## Voz
 
-O serviço `tts` usa Kokoro-82M (voz `pf_dora`, português do Brasil). Ele divide o texto em frases, gera uma síntese por vez, limita a fila a 4 pedidos e guarda até 200 áudios em cache. O modelo entra na imagem, com conferência por SHA-256.
+O serviço `tts` usa Kokoro-82M (voz `pf_dora`, português do Brasil). Ele divide o texto em frases, gera uma síntese por vez, limita a fila a 4 pedidos e guarda até 200 áudios em cache. O modelo entra na imagem, com conferência por SHA-256. O serviço roda em uma rede sem saída para a internet e com a telemetria do ONNX Runtime desligada (`ORT_DISABLE_TELEMETRY=1`).
 
 Licenças: Kokoro-82M é Apache 2.0, kokoro-onnx é MIT e a conversão de texto em fonemas usa espeak-ng (GPL-3.0).

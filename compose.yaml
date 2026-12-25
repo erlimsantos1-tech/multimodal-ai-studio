@@ -12,6 +12,7 @@ services:
     mem_limit: 4g
     environment:
       TTS_URL: http://tts:5000
+    networks: [default, voz]
     volumes:
       - modelos:/models
     healthcheck:
@@ -23,6 +24,7 @@ services:
     build: ./tts
     restart: on-failure
     mem_limit: 1g
+    networks: [voz] # rede sem saída para a internet
     volumes:
       - audios:/audios
     healthcheck:
@@ -33,3 +35,8 @@ services:
 volumes:
   modelos:
   audios:
+
+networks:
+  default:
+  voz:
+    internal: true
