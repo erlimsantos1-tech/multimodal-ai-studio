@@ -1,9 +1,11 @@
-// Mede a busca e a resposta da base de conhecimento. Roda dentro do container da API.
+// Mede a busca e a resposta da base de conhecimento com os modelos reais.
+// Uso: docker compose build api; docker compose run --rm --no-deps api node avaliacao/rag.mjs
 // Rodada 1 (limiar 0, três trechos, q4): busca 10 de 10, resposta 7 de 10, recusa 1 de 4.
 // Esta rodada compara formas de montar o contexto e a instrução, com o limiar de recusa
 // tirado da rodada 1, e confere tudo em perguntas novas (validação).
-import { carregarEmbutidor, carregarGerador } from './src/modelos-rag.js';
-import { RECUSA, criarBase, criarRag, lerTrechos } from './src/rag.js';
+import { fileURLToPath } from 'node:url';
+import { carregarEmbutidor, carregarGerador } from '../src/modelos-rag.js';
+import { RECUSA, criarBase, criarRag, lerTrechos } from '../src/rag.js';
 
 const LIMIAR = 0.84; // rodada 1: menor acerto 0,855; maior pergunta de fora 0,821
 
@@ -60,7 +62,7 @@ const embutir = await carregarEmbutidor();
 const gerar = await carregarGerador();
 console.log(`modelos carregados em ${s(t)} s`);
 const base = criarBase(embutir);
-await base.indexar(await lerTrechos('./base'));
+await base.indexar(await lerTrechos(fileURLToPath(new URL('../base', import.meta.url))));
 
 console.log(`\n== BUSCA E LIMIAR ${LIMIAR} (igual para todas as variantes)`);
 for (const [nome, grupo] of [['calibração', CALIBRACAO], ['validação', VALIDACAO]]) {
