@@ -34,6 +34,8 @@ Escolha do tradutor (E3), em 10 legendas de teste:
 | Xenova/opus-mt-en-ROMANCE (q8) | 1 | 0,3 a 0,4 s |
 | Xenova/opus-mt-en-ROMANCE (fp32), adotado | 0 | 0,2 a 0,4 s |
 
+Antes de traduzir, a API remove "sitting", "laying" e "lying" quando não há pessoa ou animal na frase, para evitar "bananas sentadas". A legenda em inglês exibida não muda.
+
 Limitação conhecida: desvios pequenos de português, como "um grupo de pessoas sentados".
 
 Medições brutas: `docs/evidencias/e1/`.

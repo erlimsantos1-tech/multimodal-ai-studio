@@ -1,4 +1,5 @@
 import { AutoModelForSeq2SeqLM, AutoTokenizer, Tensor, env } from '@huggingface/transformers';
+import { prepararLegenda } from './preparar.js';
 
 const MODELO = 'Xenova/opus-mt-en-ROMANCE';
 const IDIOMA = '>>pt_br<<';
@@ -27,7 +28,7 @@ export function criarTradutor(carregarPartes = carregarDoHub) {
     async traduzir(texto) {
       // O Transformers.js 4.3.2 trata o código de idioma do Marian como texto comum,
       // por isso o id é colocado direto na frente dos tokens.
-      const ids = [idioma, ...partes.tokenizador.encode(texto)];
+      const ids = [idioma, ...partes.tokenizador.encode(prepararLegenda(texto))];
       const saida = await partes.modelo.generate({
         input_ids: tensor(ids),
         attention_mask: tensor(ids.map(() => 1)),
