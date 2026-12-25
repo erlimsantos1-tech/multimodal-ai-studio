@@ -7,7 +7,7 @@ env.cacheDir = process.env.MODELOS_DIR ?? './.modelos';
 async function carregarDoHub() {
   return {
     tokenizador: await AutoTokenizer.from_pretrained(MODELO),
-    modelo: await AutoModelForSeq2SeqLM.from_pretrained(MODELO, { dtype: 'q8' }),
+    modelo: await AutoModelForSeq2SeqLM.from_pretrained(MODELO, { dtype: 'fp32' }),
   };
 }
 

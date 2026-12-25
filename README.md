@@ -18,14 +18,22 @@ Objetivo: enviar uma imagem, receber a legenda, traduzir para português, ouvir 
 | Função | Modelo | Fonte |
 | --- | --- | --- |
 | Legenda | Xenova/vit-gpt2-image-captioning | Hugging Face |
-| Tradução | Xenova/opus-mt-en-ROMANCE (q8, pt-BR) | Hugging Face |
+| Tradução | Xenova/opus-mt-en-ROMANCE (fp32, pt-BR) | Hugging Face |
 | Busca | Xenova/multilingual-e5-small | Hugging Face |
 | Resposta | onnx-community/Qwen2.5-0.5B-Instruct | Hugging Face |
 | Voz | Kokoro-82M, voz pf_dora | Hugging Face / kokoro-onnx |
 
 Rejeitados nos testes: `suno/bark-small` (cerca de 242 s para 10 s de áudio e qualidade reprovada na escuta) e `Qwen2.5-1.5B-Instruct` (mais lento e com erro factual).
 
-A tradução começou com `Xenova/m2m100_418M` (q8), trocado na E3: em 10 legendas de teste errou o sentido em 7. O `opus-mt-en-ROMANCE` errou em 1 ("sink" virou "lava-louça") e levou de 0,3 a 0,4 s por frase, contra 1,3 a 2,1 s.
+Escolha do tradutor (E3), em 10 legendas de teste:
+
+| Modelo | Erros de sentido | Tempo por frase |
+| --- | --- | --- |
+| Xenova/m2m100_418M (q8) | 7 | 1,3 a 2,1 s |
+| Xenova/opus-mt-en-ROMANCE (q8) | 1 | 0,3 a 0,4 s |
+| Xenova/opus-mt-en-ROMANCE (fp32), adotado | 0 | 0,2 a 0,4 s |
+
+Limitação conhecida: desvios pequenos de português, como "um grupo de pessoas sentados".
 
 Medições brutas: `docs/evidencias/e1/`.
 
