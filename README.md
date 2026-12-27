@@ -12,7 +12,8 @@ Objetivo: enviar uma imagem, receber a legenda, traduzir para português, ouvir 
 | E2 | Interface React com legenda no navegador | concluída |
 | E3 | Tradução no backend Node.js | concluída |
 | E4 | Voz no serviço Python/Flask | concluída |
-| E5 a E9 | Base de conhecimento, containers, documentação e vídeo | a fazer |
+| E5 | Base de conhecimento com busca semântica e resposta gerada (RAG) | em validação no navegador |
+| E6 a E9 | Medição de desempenho, documentação e vídeo | a fazer |
 
 ## Modelos escolhidos
 
@@ -51,6 +52,35 @@ Falhas do Florence-2: não identificou caju nem maracujá.
 
 Medições brutas: `docs/evidencias/e1/`.
 
+## Base de conhecimento (RAG)
+
+A base são sete fichas em `api/base/` (melancia, morango, maracujá, caju, banana, uva e abacaxi), escritas para este trabalho. O caminho de uma pergunta:
+
+1. As fichas são divididas em trechos de até 500 caracteres (RecursiveCharacterTextSplitter, do LangChain) e cada trecho vira um vetor com o `multilingual-e5-small`. Os vetores ficam em um banco SQLite e só são recalculados quando o conteúdo da base muda.
+2. A pergunta vira um vetor e é comparada com todos os trechos (semelhança de cosseno).
+3. Se o melhor trecho fica abaixo de 0,84, a API recusa a pergunta sem acionar o modelo de resposta.
+4. Caso contrário, o `Qwen2.5-0.5B-Instruct` responde usando só os trechos a até 0,03 de semelhança do melhor. A tela mostra a resposta e os trechos usados, para conferência.
+
+Medição com os modelos reais em um notebook sem placa de vídeo (i7-7500U, 2 núcleos), 20 perguntas da base e 8 de fora. O corte de 0,84 foi tirado das 14 primeiras perguntas (calibração) e conferido nas outras 14 (validação).
+
+| Medida | Calibração | Validação |
+| --- | --- | --- |
+| Busca: ficha certa em primeiro lugar | 10 de 10 | 10 de 10 |
+| Recusa de perguntas de fora da base | 4 de 4 | 4 de 4 |
+| Resposta correta (conferência manual) | 7 de 10 | 8 de 10 |
+| Tempo por resposta, uma pergunta por vez | 4 a 13 s | 4 a 13 s |
+
+Configurações comparadas na resposta: três trechos sem filtro (7 de 10 na calibração e trechos de outras frutas misturados na resposta), filtro por margem de 0,03 (adotada), só o melhor trecho (mesmo resultado da adotada) e uma instrução mais rígida (5 e 6 de 10, rejeitada). Pico de memória da avaliação: 2,7 GB.
+
+Limites conhecidos, todos do modelo de resposta, que é pequeno para rodar sem placa de vídeo: erra perguntas de sim ou não ("A bananeira é uma árvore?"), às vezes responde com um trecho vizinho em vez do pedido (origem da melancia) e em um caso entrou em repetição até o limite de 90 tokens, o que também alonga o tempo. A folga do corte é estreita: a pergunta de fora mais parecida pontuou 0,834 e a da base menos parecida 0,855, então uma pergunta de fora muito próxima do tema pode passar. Por isso a tela sempre mostra as fontes.
+
+Para repetir a medição:
+
+```
+docker compose build api
+docker compose run --rm --no-deps api node avaliacao/rag.mjs
+```
+
 ## Como executar
 
 Requisito: Docker Desktop.
@@ -59,12 +89,13 @@ Requisito: Docker Desktop.
 docker compose up --build
 ```
 
-Abra http://localhost:8080 e escolha uma imagem JPG, PNG ou WebP de até 8 MB. Na primeira vez o navegador baixa o modelo de legenda do Hugging Face e depois o reutiliza do cache. O serviço `api` baixa o modelo de tradução na primeira execução e o guarda em um volume.
+Abra http://localhost:8080 e escolha uma imagem JPG, PNG ou WebP de até 8 MB. Na primeira vez o navegador baixa o modelo de legenda do Hugging Face e depois o reutiliza do cache. O serviço `api` baixa os modelos de tradução, busca e resposta na primeira execução e os guarda em um volume. Abaixo da imagem há a caixa de perguntas à base de conhecimento.
 
 ## API
 
 `POST /api/traduzir` com `{"texto": "a cat"}` devolve `{"traducao": "...", "segundos": 0.0}`. Limite de 500 caracteres.
-`GET /api/saude` responde 200 quando o tradutor está pronto.
+`GET /api/saude` responde 200 quando o tradutor está pronto e informa se a base de conhecimento já carregou.
+`POST /api/perguntar` com `{"pergunta": "..."}` devolve `{"resposta", "encontrada", "fontes", "segundos"}`. Limite de 300 caracteres. Tradução e resposta entram na mesma fila, uma inferência por vez.
 `POST /api/audio` com `{"texto": "um gato"}` devolve um arquivo WAV. O Node repassa o pedido ao serviço Flask (`POST /tts`), que não tem porta publicada.
 
 ## Voz
