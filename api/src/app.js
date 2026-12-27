@@ -1,17 +1,51 @@
 import express from 'express';
 
 export const LIMITE_CARACTERES = 500;
+export const LIMITE_PERGUNTA = 300;
 
-// O tradutor é injetado para que os testes não precisem carregar o modelo.
-export function criarApp(tradutor, { urlVoz = process.env.TTS_URL ?? 'http://127.0.0.1:5000' } = {}) {
+// O tradutor e a base de conhecimento (rag) são injetados para que os testes não carreguem modelos.
+export function criarApp(tradutor, { urlVoz = process.env.TTS_URL ?? 'http://127.0.0.1:5000', rag = null } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '10kb' }));
 
-  let fila = Promise.resolve(); // uma tradução por vez, para não estourar a memória
+  let fila = Promise.resolve(); // uma inferência por vez (tradução ou resposta), para não estourar a memória
 
   app.get('/api/saude', (_req, res) => {
-    res.status(tradutor.pronto() ? 200 : 503).json({ tradutor: tradutor.pronto() ? 'pronto' : 'carregando' });
+    res.status(tradutor.pronto() ? 200 : 503).json({
+      tradutor: tradutor.pronto() ? 'pronto' : 'carregando',
+      base: rag?.pronto() ? 'pronta' : 'carregando',
+    });
+  });
+
+  // Pergunta à base de conhecimento: busca os trechos e gera a resposta só com eles.
+  app.post('/api/perguntar', async (req, res) => {
+    const pergunta = typeof req.body?.pergunta === 'string' ? req.body.pergunta.trim() : '';
+    if (!pergunta) return res.status(400).json({ erro: 'Informe a pergunta.' });
+    if (pergunta.length > LIMITE_PERGUNTA) {
+      return res.status(413).json({ erro: `A pergunta passa de ${LIMITE_PERGUNTA} caracteres.` });
+    }
+    if (!rag?.pronto()) return res.status(503).json({ erro: 'A base de conhecimento ainda está carregando.' });
+
+    const trabalho = fila.then(async () => {
+      const inicio = performance.now();
+      const { resposta, trechos, gerada } = await rag.responder(pergunta);
+      return {
+        resposta,
+        encontrada: gerada,
+        // Numa recusa não há fonte a citar: os trechos achados são de outro assunto.
+        fontes: gerada ? trechos.map(({ fonte, texto, semelhanca }) => ({ fonte, trecho: texto, semelhanca })) : [],
+        segundos: (performance.now() - inicio) / 1000,
+      };
+    });
+    fila = trabalho.catch(() => {});
+
+    try {
+      res.json(await trabalho);
+    } catch (erro) {
+      console.error('falha na resposta:', erro);
+      res.status(500).json({ erro: 'Não consegui responder à pergunta.' });
+    }
   });
 
   app.post('/api/traduzir', async (req, res) => {

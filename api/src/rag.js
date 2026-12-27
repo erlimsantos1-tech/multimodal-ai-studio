@@ -5,6 +5,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 
 export const RECUSA = 'Não encontrei essa informação na base.';
+// Medidos em api/avaliacao/rag.mjs: perguntas da base pontuaram de 0,855 a 0,927 e
+// perguntas de fora de 0,759 a 0,834 (28 perguntas).
+export const LIMIAR = 0.84;
+export const MARGEM = 0.03;
 const INSTRUCAO =
   'Responda em português, em no máximo duas frases, usando somente o contexto. ' +
   `Se a resposta não estiver no contexto, diga exatamente: "${RECUSA}"`;

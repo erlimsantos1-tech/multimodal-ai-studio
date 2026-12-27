@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TIPOS, validarImagem } from './imagem.js';
 import { traduzir } from './traducao.js';
 import Narracao from './Narracao.jsx';
+import Pergunta from './Pergunta.jsx';
 
 export default function App() {
   const [url, setUrl] = useState(null);
@@ -101,6 +102,8 @@ export default function App() {
         {estado.fase === 'erro' && <p className="erro">{estado.mensagem}</p>}
         {estado.detalhe && <p className="sub">Detalhe técnico: {estado.detalhe}</p>}
       </div>
+
+      <Pergunta />
     </main>
   );
 }
