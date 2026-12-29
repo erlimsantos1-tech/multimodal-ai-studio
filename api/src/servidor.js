@@ -17,9 +17,11 @@ const segundos = (inicio) => ((Date.now() - inicio) / 1000).toFixed(1);
 async function carregarBase() {
   const inicio = Date.now();
   const banco = criarBase(await carregarEmbutidor(), BANCO);
-  const indexou = await banco.indexar(await lerTrechos(PASTA_BASE));
+  const trechos = await lerTrechos(PASTA_BASE);
+  const indexou = await banco.indexar(trechos);
   const gerar = await carregarGerador();
-  rag = criarRag({ base: banco, gerar, limiar: LIMIAR, margem: MARGEM });
+  const assuntos = [...new Set(trechos.map((trecho) => trecho.assunto))];
+  rag = criarRag({ base: banco, gerar, limiar: LIMIAR, margem: MARGEM, assuntos });
   console.log(`Base de conhecimento pronta em ${segundos(inicio)} s (${indexou ? 'trechos indexados' : 'índice reaproveitado'})`);
 }
 

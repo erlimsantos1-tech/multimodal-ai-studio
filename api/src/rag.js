@@ -22,7 +22,7 @@ export async function lerTrechos(pasta) {
     const [titulo, ...corpo] = readFileSync(join(pasta, arquivo), 'utf8').split('\n');
     const assunto = titulo.replace(/^#\s*/, '').trim();
     for (const parte of await divisor.splitText(corpo.join('\n').trim())) {
-      trechos.push({ fonte: arquivo, texto: `${assunto}. ${parte}` });
+      trechos.push({ fonte: arquivo, assunto, texto: `${assunto}. ${parte}` });
     }
   }
   return trechos;
@@ -64,14 +64,34 @@ export function criarBase(embutir, caminho = ':memory:') {
   };
 }
 
-// gerar(mensagens) devolve o texto da resposta. Abaixo do limiar, o modelo nem é chamado.
+const PARADAS = new Set(['qual', 'quais', 'como', 'onde', 'quando', 'quem', 'para', 'pela', 'pelo', 'pelas', 'pelos', 'porque', 'sobre', 'esta', 'este', 'esse', 'essa', 'isso', 'muito', 'muita', 'mais', 'menos', 'chama', 'quanto', 'quanta', 'quantos', 'quantas', 'vem', 'tem', 'uma', 'umas', 'uns', 'dos', 'das', 'que', 'com', 'por', 'sao', 'ser', 'foi', 'nos', 'nas']);
+const simples = (texto) => texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const termos = (texto) => (simples(texto).match(/[a-z0-9]{3,}/g) ?? []).filter((termo) => !PARADAS.has(termo));
+const singular = (termo) => termo.replace(/(es|s)$/, '');
+// "melancia" casa com "melancias", "caju" com "cajueiro", mas "abacaxi" não casa com "abacate".
+const raizDoAssunto = (assunto) => (simples(assunto).length > 5 ? simples(assunto).slice(0, -1) : simples(assunto));
+
+// A semelhança sozinha deixa passar perguntas sobre um assunto vizinho: "abacate" pontuou 0,86
+// contra a ficha do abacaxi. Por isso a pergunta precisa citar um assunto da base ou ter todos
+// os seus termos presentes nos trechos encontrados ("O que é a bromelina?").
+export function dentroDoAssunto(pergunta, trechos, assuntos) {
+  const daPergunta = termos(pergunta);
+  const raizes = assuntos.map(raizDoAssunto);
+  if (daPergunta.some((termo) => raizes.some((raiz) => termo.startsWith(raiz)))) return true;
+  const doContexto = new Set(trechos.flatMap((trecho) => termos(trecho.texto)).map(singular));
+  return daPergunta.length > 0 && daPergunta.every((termo) => doContexto.has(singular(termo)));
+}
+
+// gerar(mensagens) devolve o texto da resposta. Abaixo do limiar, ou fora dos assuntos da base
+// (quando `assuntos` é informado), o modelo nem é chamado.
 // Só entram no contexto os trechos a até `margem` de semelhança do melhor: os demais
 // são de outro assunto e confundem um modelo pequeno.
-export function criarRag({ base, gerar, limiar, margem = Infinity, instrucao = INSTRUCAO }) {
+export function criarRag({ base, gerar, limiar, margem = Infinity, instrucao = INSTRUCAO, assuntos = [] }) {
   return {
     async responder(pergunta) {
       const trechos = await base.buscar(pergunta);
       if (!trechos.length || trechos[0].semelhanca < limiar) return { resposta: RECUSA, trechos, gerada: false };
+      if (assuntos.length && !dentroDoAssunto(pergunta, trechos, assuntos)) return { resposta: RECUSA, trechos, gerada: false };
       const usados = trechos.filter((trecho) => trechos[0].semelhanca - trecho.semelhanca <= margem);
       const contexto = usados.map((trecho) => trecho.texto).join('\n');
       const resposta = await gerar([

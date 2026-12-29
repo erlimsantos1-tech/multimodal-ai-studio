@@ -1,13 +1,12 @@
 // Mede a busca e a resposta da base de conhecimento com os modelos reais.
 // Uso: docker compose build api; docker compose run --rm --no-deps api node avaliacao/rag.mjs
 // Rodada 1 (limiar 0, três trechos, q4): busca 10 de 10, resposta 7 de 10, recusa 1 de 4.
-// Esta rodada compara formas de montar o contexto e a instrução, com o limiar de recusa
-// tirado da rodada 1, e confere tudo em perguntas novas (validação).
+// Rodada 2: comparou três formas de montar o contexto e a instrução; adotada a margem de 0,03.
+// Esta versão mede a configuração adotada, com o filtro de assunto, e inclui perguntas sobre
+// frutas vizinhas que não estão na base (uma delas, abacate, passou pelo limiar em uso real).
 import { fileURLToPath } from 'node:url';
 import { carregarEmbutidor, carregarGerador } from '../src/modelos-rag.js';
-import { RECUSA, criarBase, criarRag, lerTrechos } from '../src/rag.js';
-
-const LIMIAR = 0.84; // rodada 1: menor acerto 0,855; maior pergunta de fora 0,821
+import { LIMIAR, MARGEM, RECUSA, criarBase, criarRag, lerTrechos } from '../src/rag.js';
 
 // [pergunta, arquivo esperado (null = fora da base), palavras aceitas na resposta certa]
 const CALIBRACAO = [
@@ -43,16 +42,15 @@ const VALIDACAO = [
   ['Como plantar tomate?', null],
 ];
 
-const INSTRUCAO_NOVA =
-  'Você responde perguntas usando apenas o contexto fornecido. Responda em uma frase curta, ' +
-  'em português do Brasil, repetindo as palavras do contexto. Não use nenhum outro conhecimento. ' +
-  `Se o contexto não responder à pergunta, diga exatamente: "${RECUSA}"`;
-
-const VARIANTES = [
-  ['A: trechos a até 0,03 do melhor, instrução atual', { margem: 0.03 }],
-  ['B: só o melhor trecho, instrução atual', { margem: 0 }],
-  ['C: trechos a até 0,03 do melhor, instrução nova', { margem: 0.03, instrucao: INSTRUCAO_NOVA }],
+const VIZINHAS = [
+  ['Qual os nutrientes que o abacate tem?', null],
+  ['Qual é a origem do abacate?', null],
+  ['A maçã é rica em vitamina C?', null],
+  ['Qual é a origem do limão?', null],
+  ['A ameixa é uma fruta de clima frio?', null],
+  ['De que família é a manga?', null],
 ];
+const GRUPOS = [['calibração', CALIBRACAO], ['validação', VALIDACAO], ['frutas vizinhas', VIZINHAS]];
 
 const simples = (texto) => texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const s = (inicio) => ((Date.now() - inicio) / 1000).toFixed(1);
@@ -62,10 +60,13 @@ const embutir = await carregarEmbutidor();
 const gerar = await carregarGerador();
 console.log(`modelos carregados em ${s(t)} s`);
 const base = criarBase(embutir);
-await base.indexar(await lerTrechos(fileURLToPath(new URL('../base', import.meta.url))));
+const trechos = await lerTrechos(fileURLToPath(new URL('../base', import.meta.url)));
+await base.indexar(trechos);
+const assuntos = [...new Set(trechos.map((trecho) => trecho.assunto))];
+const VARIANTES = [['adotada: margem 0,03 e filtro de assunto', { margem: MARGEM, assuntos }]];
 
-console.log(`\n== BUSCA E LIMIAR ${LIMIAR} (igual para todas as variantes)`);
-for (const [nome, grupo] of [['calibração', CALIBRACAO], ['validação', VALIDACAO]]) {
+console.log(`\n== BUSCA E LIMIAR ${LIMIAR}, sem o filtro de assunto`);
+for (const [nome, grupo] of GRUPOS) {
   let certas = 0;
   for (const [pergunta, esperado] of grupo) {
     const [melhor] = await base.buscar(pergunta);
@@ -80,7 +81,7 @@ for (const [nome, grupo] of [['calibração', CALIBRACAO], ['validação', VALID
 for (const [titulo, opcoes] of VARIANTES) {
   console.log(`\n== VARIANTE ${titulo}`);
   const rag = criarRag({ base, gerar, limiar: LIMIAR, ...opcoes });
-  for (const [nome, grupo] of [['calibração', CALIBRACAO], ['validação', VALIDACAO]]) {
+  for (const [nome, grupo] of GRUPOS) {
     let certas = 0;
     let recusas = 0;
     const tempos = [];
@@ -97,7 +98,8 @@ for (const [titulo, opcoes] of VARIANTES) {
       console.log(`${ok ? 'ok  ' : 'ERRO'} (${s(t)} s) ${pergunta} => ${resposta.replace(/\s+/g, ' ')}`);
     }
     const media = tempos.length ? (tempos.reduce((a, b) => a + b, 0) / tempos.length).toFixed(1) : '-';
-    console.log(`-- ${nome}: respostas certas ${certas} de 10 | recusas certas ${recusas} de 4 | média ${media} s\n`);
+    const daBase = grupo.filter(([, esperado]) => esperado !== null).length;
+    console.log(`-- ${nome}: respostas certas ${certas} de ${daBase} | recusas certas ${recusas} de ${grupo.length - daBase} | média ${media} s\n`);
   }
 }
 console.log(`pico de memória deste teste: ${Math.round(process.resourceUsage().maxRSS / 1024)} MB`);

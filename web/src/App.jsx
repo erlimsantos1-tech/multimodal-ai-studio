@@ -21,6 +21,7 @@ export default function App() {
         setEstado({ fase: 'pronto', ...data });
         pedirTraducao(data.texto, data.id);
       }
+      if (data.tipo === 'sem_legenda') setEstado({ fase: 'erro', mensagem: 'O modelo não conseguiu descrever esta imagem. Tente outra foto ou outro ângulo.' });
       if (data.tipo === 'erro') setEstado({ fase: 'erro', mensagem: 'Não consegui gerar a legenda. Verifique a internet e envie a imagem de novo.', detalhe: data.mensagem });
     };
     w.onerror = () => setEstado({ fase: 'erro', mensagem: 'Falha ao iniciar o processamento no navegador.' });

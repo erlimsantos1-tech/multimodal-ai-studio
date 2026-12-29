@@ -1,7 +1,9 @@
 import { AutoProcessor, Florence2ForConditionalGeneration, load_image } from '@huggingface/transformers';
+import { primeiraLegenda } from './legenda.js';
 
 const MODELO = 'onnx-community/Florence-2-base-ft';
-const TAREFA = '<CAPTION>';
+// A legenda curta vem primeiro. Se o modelo não descrever a imagem, tenta a detalhada.
+const TAREFAS = ['<CAPTION>', '<DETAILED_CAPTION>'];
 let carregando = null;
 
 function carregar() {
@@ -27,12 +29,14 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ tipo: 'gerando', id });
     const inicio = performance.now();
     const imagem = await load_image(url);
-    const entradas = await processador(imagem, processador.construct_prompts(TAREFA));
-    const ids = await modelo.generate({ ...entradas, max_new_tokens: 60 });
-    const bruto = processador.batch_decode(ids, { skip_special_tokens: false })[0];
-    const texto = processador.post_process_generation(bruto, TAREFA, imagem.size)[TAREFA].trim();
+    const texto = await primeiraLegenda(TAREFAS, async (tarefa) => {
+      const entradas = await processador(imagem, processador.construct_prompts(tarefa));
+      const ids = await modelo.generate({ ...entradas, max_new_tokens: 80 });
+      const bruto = processador.batch_decode(ids, { skip_special_tokens: false })[0];
+      return processador.post_process_generation(bruto, tarefa, imagem.size)[tarefa];
+    });
     const segundos = (performance.now() - inicio) / 1000;
-    self.postMessage({ tipo: 'legenda', id, texto, segundos });
+    self.postMessage(texto ? { tipo: 'legenda', id, texto, segundos } : { tipo: 'sem_legenda', id, segundos });
   } catch (erro) {
     self.postMessage({ tipo: 'erro', id, mensagem: String(erro?.message ?? erro) });
   }
