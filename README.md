@@ -62,7 +62,7 @@ Critérios de escolha: funcionar em CPU, caber na memória de um notebook, ter l
 | Modelo | Acertos | Tempo por foto |
 | --- | --- | --- |
 | Xenova/vit-gpt2-image-captioning (q8) | 2 de 8 | 0,9 a 1,6 s |
-| Florence-2-base-ft (q8), adotado | 6 de 8 | 5,5 a 7,6 s no Node, 11,3 a 11,8 s no navegador |
+| Florence-2-base-ft (q8), adotado | 6 de 8 | 5,5 a 7,6 s no Node, 11,3 a 17,1 s no navegador |
 
 O Florence-2 não identificou caju nem maracujá.
 
@@ -209,12 +209,14 @@ Computador de teste: notebook com Intel Core i7-7500U (2 núcleos, 4 threads), 2
 
 | Etapa | Tempo medido |
 | --- | --- |
-| Legenda no navegador (Florence-2) | 11,3 a 11,8 s |
+| Legenda no navegador (Florence-2) | 11,3 a 17,1 s, conforme a imagem |
 | Tradução | 0,2 a 0,6 s |
 | Áudio de uma legenda (cerca de 3 s de fala) | 2,4 a 2,7 s. Repetido, vem do cache |
 | Resposta da base de conhecimento | 4 a 13 s. Recusa: imediata |
 | Carga do tradutor na partida | 2,4 a 40 s, conforme o disco |
 | Carga da base (busca, índice e modelo de resposta) | 64 s |
+
+Em uma das rodadas os tempos foram maiores (legenda 15,1 s, tradução 5,6 s e áudio 16,0 s). A causa não foi isolada.
 
 | Serviço | Memória em uso, com todos os modelos carregados | Limite | Imagem (conteúdo) |
 | --- | --- | --- | --- |
@@ -256,7 +258,7 @@ Os modelos reais são medidos à parte: `api/avaliacao/rag.mjs` (base de conheci
 
 ## Limitações
 
-- A legenda leva cerca de 11 s por imagem neste computador e não reconheceu duas das oito frutas testadas.
+- A legenda leva de 11 a 17 s por imagem neste computador e não reconheceu duas das oito frutas testadas.
 - O glossário da tradução cobre os casos encontrados nos testes, não o idioma inteiro.
 - O modelo de resposta acertou 15 de 20 perguntas. As fontes ficam visíveis para o usuário conferir.
 - Na primeira execução é preciso internet para baixar os modelos.
