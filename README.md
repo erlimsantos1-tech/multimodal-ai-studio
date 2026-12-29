@@ -64,7 +64,7 @@ Critérios de escolha: funcionar em CPU, caber na memória de um notebook, ter l
 | Xenova/vit-gpt2-image-captioning (q8) | 2 de 8 | 0,9 a 1,6 s |
 | Florence-2-base-ft (q8), adotado | 6 de 8 | 5,5 a 7,6 s no Node, 11,3 a 17,1 s no navegador |
 
-O Florence-2 não identificou caju nem maracujá.
+O Florence-2 não identificou caju nem maracujá. Essas oito eram fotos de estúdio, usadas só na comparação e não incluídas no repositório. O resultado com fotos reais está em Exemplos de entrada e saída.
 
 **Tradução**, em 10 legendas de teste:
 
@@ -161,18 +161,32 @@ Tradução e resposta entram na mesma fila, uma inferência por vez. Enquanto um
 
 ## Exemplos de entrada e saída
 
-Resultados obtidos no computador do autor:
+Quatro fotos do autor, feitas com celular, processadas no computador de teste. As fotos estão em `docs/exemplos/`.
 
-| Entrada | Legenda (navegador) | Tradução (Node) | Áudio (Flask) |
-| --- | --- | --- | --- |
-| Foto de melancia cortada | "A watermelon cut in half on a wooden table." em 11,8 s | "Uma melancia cortada ao meio numa mesa de madeira." em 0,2 s | 3 s de áudio gerados em 2,6 s |
-| Foto de bananas (modelo anterior, vit-gpt2) | "a pile of bananas sitting on top of a table" em 4,4 s | "Uma pilha de bananas em cima de uma mesa" em 0,3 s | Áudio gerado em 2,4 s |
+| Entrada | Legenda (navegador) | Tradução (Node) | Áudio (Flask) | Tela |
+| --- | --- | --- | --- | --- |
+| <img src="docs/exemplos/foto-maca.jpg" width="120" alt="Maçã sobre uma bancada"> | "A red apple sitting on top of a table." em 11,8 s | "Uma maçã vermelha em cima de uma mesa." em 0,3 s | 2 s de fala, gerados em 2,9 s | [tela-maca.png](docs/exemplos/tela-maca.png) |
+| <img src="docs/exemplos/foto-limao.jpg" width="120" alt="Limão sobre uma bancada"> | "A green object on a white surface." em 11,8 s | "Um objeto verde em uma superfície branca." em 0,2 s | 2 s de fala, gerados em 2,4 s | [tela-limao.png](docs/exemplos/tela-limao.png) |
+| <img src="docs/exemplos/foto-ameixa.jpg" width="120" alt="Ameixa sobre uma bancada"> | "A maroon colored object on a marble surface." em 11,7 s | "Um objeto de cor marrom em uma superfície de mármore." em 0,2 s | 3 s de fala, gerados em 2,9 s | [tela-ameixa.png](docs/exemplos/tela-ameixa.png) |
+| <img src="docs/exemplos/foto-abacate.jpg" width="120" alt="Abacate sobre uma bancada"> | "In this image we can see a green color object on the white color surface." em 26,2 s, na segunda tentativa | "Nesta imagem podemos ver um objeto de cor verde na superfície de cor branca." em 0,3 s | 4 s de fala, gerados em 4,2 s | [tela-abacate.png](docs/exemplos/tela-abacate.png) |
+
+O que esses exemplos mostram:
+
+- A maçã foi reconhecida, e o verbo "sitting" foi removido antes da tradução, como descrito nos ajustes.
+- Limão, ameixa e abacate receberam descrições corretas, mas genéricas: o modelo descreveu cor e superfície sem nomear a fruta. Com fotos de estúdio o resultado foi melhor (6 de 8). Fotos reais, vistas de cima, são mais difíceis para este modelo.
+- Na foto do abacate o modelo devolveu "unanswerable" na legenda curta. O aplicativo detecta essa resposta e pede a legenda detalhada, o que dobra o tempo.
+- "Maroon" foi traduzido como "marrom". O termo mais preciso seria "bordô".
+
+<img src="docs/exemplos/tela-maca.png" width="420" alt="Tela do aplicativo com legenda, tradução, áudio e pergunta recusada">
+
+Perguntas à base de conhecimento:
 
 | Pergunta | Resposta | Tempo |
 | --- | --- | --- |
-| Qual é a porcentagem de água da melancia? | "A melancia contém cerca de 92% de água.", com a ficha `melancia.md` como fonte | 7,7 s |
-| Qual é o fruto verdadeiro do cajueiro? | "O fruto verdadeiro do cajueiro é a castanha." | 9,5 s |
+| Qual é a porcentagem de água da melancia? | "A melancia contém cerca de 92% de água.", com a ficha `melancia.md` como fonte | 4,3 a 7,7 s |
+| Qual é o fruto verdadeiro do cajueiro? | "O fruto verdadeiro do cajueiro é a castanha.", com a ficha `caju.md` como fonte | 6,8 s |
 | Qual é a capital da França? | "Não encontrei essa informação na base." | Imediato, sem acionar o modelo |
+| Qual os nutrientes que a maçã tem? | "Não encontrei essa informação na base.": a maçã não está na base | Imediato, sem acionar o modelo |
 
 ## Base de conhecimento (RAG)
 
@@ -181,7 +195,8 @@ A base são sete fichas em `api/base/` (melancia, morango, maracujá, caju, bana
 1. As fichas são divididas em trechos de até 500 caracteres (RecursiveCharacterTextSplitter, do LangChain) e cada trecho vira um vetor com o `multilingual-e5-small`. Os vetores ficam em um banco SQLite e só são recalculados quando o conteúdo da base muda.
 2. A pergunta vira um vetor e é comparada com todos os trechos (semelhança de cosseno).
 3. Se o melhor trecho fica abaixo de 0,84, a API recusa a pergunta sem acionar o modelo de resposta.
-4. Caso contrário, o `Qwen2.5-0.5B-Instruct` responde usando só os trechos a até 0,03 de semelhança do melhor. A tela mostra a resposta e os trechos usados, para conferência.
+4. A pergunta também precisa citar uma das frutas da base, ou ter todos os seus termos presentes nos trechos encontrados. Caso contrário, é recusada.
+5. Passando pelos dois filtros, o `Qwen2.5-0.5B-Instruct` responde usando só os trechos a até 0,03 de semelhança do melhor. A tela mostra a resposta e os trechos usados, para conferência.
 
 Medição com os modelos reais, 20 perguntas da base e 8 de fora. O corte de 0,84 foi tirado das 14 primeiras perguntas (calibração) e conferido nas outras 14 (validação).
 
@@ -194,7 +209,7 @@ Medição com os modelos reais, 20 perguntas da base e 8 de fora. O corte de 0,8
 
 Configurações comparadas na resposta: três trechos sem filtro (7 de 10 na calibração e trechos de outras frutas misturados na resposta), filtro por margem de 0,03 (adotada), só o melhor trecho (mesmo resultado da adotada) e uma instrução mais rígida (5 e 6 de 10, rejeitada).
 
-Limites conhecidos, todos do modelo de resposta, que é pequeno para rodar sem placa de vídeo: erra perguntas de sim ou não ("A bananeira é uma árvore?"), às vezes responde com um trecho vizinho em vez do pedido (origem da melancia) e em um caso entrou em repetição até o limite de 90 tokens. A folga do corte é estreita: a pergunta de fora mais parecida pontuou 0,834 e a da base menos parecida 0,855, então uma pergunta de fora muito próxima do tema pode passar. Por isso a tela sempre mostra as fontes.
+Limites conhecidos, todos do modelo de resposta, que é pequeno para rodar sem placa de vídeo: erra perguntas de sim ou não ("A bananeira é uma árvore?"), às vezes responde com um trecho vizinho em vez do pedido (origem da melancia) e em um caso entrou em repetição até o limite de 90 tokens. A folga do corte é estreita: a pergunta de fora mais parecida pontuou 0,834 e a da base menos parecida 0,855. Em uso real o limite apareceu: "Qual os nutrientes que o abacate tem?" pontuou 0,86 contra a ficha do abacaxi, e o modelo inventou uma resposta. O filtro de assunto (passo 4) foi criado por causa desse caso. Ele recusa perguntas sobre frutas vizinhas (abacate, maçã, limão, ameixa, conferidas no aplicativo) e mantém as 20 perguntas da base, conferidas por teste automático contra as fichas. Resta um caso sem proteção: a pergunta que cita uma fruta da base, mas pede algo que a ficha não traz. Por isso a tela sempre mostra as fontes.
 
 Para repetir a medição:
 
@@ -209,7 +224,7 @@ Computador de teste: notebook com Intel Core i7-7500U (2 núcleos, 4 threads), 2
 
 | Etapa | Tempo medido |
 | --- | --- |
-| Legenda no navegador (Florence-2) | 11,3 a 17,1 s, conforme a imagem |
+| Legenda no navegador (Florence-2) | 11,3 a 17,1 s, conforme a imagem. 26,2 s quando precisa da segunda tentativa |
 | Tradução | 0,2 a 0,6 s |
 | Áudio de uma legenda (cerca de 3 s de fala) | 2,4 a 2,7 s. Repetido, vem do cache |
 | Resposta da base de conhecimento | 4 a 13 s. Recusa: imediata |
@@ -239,8 +254,8 @@ O que foi feito para caber em CPU:
 
 | Onde | Quantidade | O que cobrem |
 | --- | --- | --- |
-| API | 21 | Rotas, validação de entrada, fila, tradutor, glossário e base de conhecimento, com modelos simulados |
-| Interface | 9 | Validação de imagem e chamadas à API com espera e repetição |
+| API | 23 | Rotas, validação de entrada, fila, tradutor, glossário, base de conhecimento e filtro de assunto, com modelos simulados |
+| Interface | 12 | Validação de imagem, validação da legenda com segunda tentativa e chamadas à API com espera e repetição |
 | Voz | 3 | Geração do WAV com cache, validação do texto e divisão em frases |
 
 Os modelos reais são medidos à parte: `api/avaliacao/rag.mjs` (base de conhecimento) e os roteiros em `spike/` (legenda, tradução e voz).
@@ -258,7 +273,7 @@ Os modelos reais são medidos à parte: `api/avaliacao/rag.mjs` (base de conheci
 
 ## Limitações
 
-- A legenda leva de 11 a 17 s por imagem neste computador e não reconheceu duas das oito frutas testadas.
+- A legenda leva de 11 a 17 s por imagem neste computador. Em fotos de estúdio não reconheceu duas de oito frutas. Em quatro fotos reais, nomeou a fruta em uma e descreveu as outras de forma genérica.
 - O glossário da tradução cobre os casos encontrados nos testes, não o idioma inteiro.
 - O modelo de resposta acertou 15 de 20 perguntas. As fontes ficam visíveis para o usuário conferir.
 - Na primeira execução é preciso internet para baixar os modelos.
