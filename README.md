@@ -47,11 +47,11 @@ Comunicação: o navegador só fala com o nginx (porta 8080, publicada apenas em
 
 | Função | Modelo | Onde roda | Formato | Licença | Fonte |
 | --- | --- | --- | --- | --- | --- |
-| Legenda (imagem para texto) | onnx-community/Florence-2-base-ft | Navegador (Transformers.js, WebAssembly) | ONNX q8 | MIT | Hugging Face |
-| Tradução inglês para português | Xenova/opus-mt-en-ROMANCE (conversão do Helsinki-NLP/opus-mt-en-ROMANCE) | Node (Transformers.js) | ONNX fp32 | Apache 2.0 | Hugging Face |
-| Busca semântica | Xenova/multilingual-e5-small (conversão do intfloat/multilingual-e5-small) | Node (Transformers.js) | ONNX q8 | MIT | Hugging Face |
-| Resposta | onnx-community/Qwen2.5-0.5B-Instruct (conversão do Qwen/Qwen2.5-0.5B-Instruct) | Node (Transformers.js) | ONNX q4 | Apache 2.0 | Hugging Face |
-| Voz (texto para áudio) | Kokoro-82M, voz pf_dora | Flask (kokoro-onnx) | ONNX | Apache 2.0 | Hugging Face e kokoro-onnx |
+| Legenda (imagem para texto) | [onnx-community/Florence-2-base-ft](https://huggingface.co/onnx-community/Florence-2-base-ft) | Navegador (Transformers.js, WebAssembly) | ONNX q8 | MIT | Hugging Face |
+| Tradução inglês para português | [Xenova/opus-mt-en-ROMANCE](https://huggingface.co/Xenova/opus-mt-en-ROMANCE), conversão do [Helsinki-NLP/opus-mt-en-ROMANCE](https://huggingface.co/Helsinki-NLP/opus-mt-en-ROMANCE) | Node (Transformers.js) | ONNX fp32 | Apache 2.0 | Hugging Face |
+| Busca semântica | [Xenova/multilingual-e5-small](https://huggingface.co/Xenova/multilingual-e5-small), conversão do [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) | Node (Transformers.js) | ONNX q8 | MIT | Hugging Face |
+| Resposta | [onnx-community/Qwen2.5-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct), conversão do [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) | Node (Transformers.js) | ONNX q4 | Apache 2.0 | Hugging Face |
+| Voz (texto para áudio) | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voz pf_dora, via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) | Flask (kokoro-onnx) | ONNX | Apache 2.0 | Hugging Face e kokoro-onnx |
 
 Todos rodam localmente. Nenhuma API externa de IA é usada: os modelos são baixados uma vez do Hugging Face (ou embutidos na imagem, no caso da voz) e depois ficam em cache.
 
@@ -165,10 +165,12 @@ Quatro fotos do autor, feitas com celular, processadas no computador de teste. A
 
 | Entrada | Legenda (navegador) | Tradução (Node) | Áudio (Flask) | Tela |
 | --- | --- | --- | --- | --- |
-| <img src="docs/exemplos/foto-maca.jpg" width="120" alt="Maçã sobre uma bancada"> | "A red apple sitting on top of a table." em 11,8 s | "Uma maçã vermelha em cima de uma mesa." em 0,3 s | 2 s de fala, gerados em 2,9 s | [tela-maca.png](docs/exemplos/tela-maca.png) |
-| <img src="docs/exemplos/foto-limao.jpg" width="120" alt="Limão sobre uma bancada"> | "A green object on a white surface." em 11,8 s | "Um objeto verde em uma superfície branca." em 0,2 s | 2 s de fala, gerados em 2,4 s | [tela-limao.png](docs/exemplos/tela-limao.png) |
-| <img src="docs/exemplos/foto-ameixa.jpg" width="120" alt="Ameixa sobre uma bancada"> | "A maroon colored object on a marble surface." em 11,7 s | "Um objeto de cor marrom em uma superfície de mármore." em 0,2 s | 3 s de fala, gerados em 2,9 s | [tela-ameixa.png](docs/exemplos/tela-ameixa.png) |
-| <img src="docs/exemplos/foto-abacate.jpg" width="120" alt="Abacate sobre uma bancada"> | "In this image we can see a green color object on the white color surface." em 26,2 s, na segunda tentativa | "Nesta imagem podemos ver um objeto de cor verde na superfície de cor branca." em 0,3 s | 4 s de fala, gerados em 4,2 s | [tela-abacate.png](docs/exemplos/tela-abacate.png) |
+| <img src="docs/exemplos/foto-maca.jpg" width="120" alt="Maçã sobre uma bancada"> | "A red apple sitting on top of a table." em 11,8 s | "Uma maçã vermelha em cima de uma mesa." em 0,3 s | [audio-maca.wav](docs/exemplos/audio-maca.wav): 2 s de fala, gerados em 2,9 s | [tela-maca.png](docs/exemplos/tela-maca.png) |
+| <img src="docs/exemplos/foto-limao.jpg" width="120" alt="Limão sobre uma bancada"> | "A green object on a white surface." em 11,8 s | "Um objeto verde em uma superfície branca." em 0,2 s | [audio-limao.wav](docs/exemplos/audio-limao.wav): 2 s de fala, gerados em 2,4 s | [tela-limao.png](docs/exemplos/tela-limao.png) |
+| <img src="docs/exemplos/foto-ameixa.jpg" width="120" alt="Ameixa sobre uma bancada"> | "A maroon colored object on a marble surface." em 11,7 s | "Um objeto de cor marrom em uma superfície de mármore." em 0,2 s | [audio-ameixa.wav](docs/exemplos/audio-ameixa.wav): 3 s de fala, gerados em 2,9 s | [tela-ameixa.png](docs/exemplos/tela-ameixa.png) |
+| <img src="docs/exemplos/foto-abacate.jpg" width="120" alt="Abacate sobre uma bancada"> | "In this image we can see a green color object on the white color surface." em 26,2 s, na segunda tentativa | "Nesta imagem podemos ver um objeto de cor verde na superfície de cor branca." em 0,3 s | [audio-abacate.wav](docs/exemplos/audio-abacate.wav): 4 s de fala, gerados em 4,2 s | [tela-abacate.png](docs/exemplos/tela-abacate.png) |
+
+Os tempos são os exibidos nas telas. Os arquivos WAV do repositório foram gerados em uma execução separada do mesmo serviço de voz (`tts/app.py`, Kokoro, voz pf_dora), a partir das traduções da tabela: mono, 24 kHz.
 
 O que esses exemplos mostram:
 
@@ -281,6 +283,10 @@ Os modelos reais são medidos à parte: `api/avaliacao/rag.mjs` (base de conheci
 ## Licenças de terceiros
 
 Florence-2: MIT. opus-mt-en-ROMANCE: Apache 2.0. multilingual-e5-small: MIT. Qwen2.5-0.5B-Instruct: Apache 2.0. Kokoro-82M: Apache 2.0. kokoro-onnx: MIT. A conversão de texto em fonemas do Kokoro usa espeak-ng, que é GPL-3.0. As licenças foram conferidas nas páginas dos modelos originais no Hugging Face.
+
+## Uso de IA no desenvolvimento
+
+O projeto foi desenvolvido com apoio de um assistente de IA (Claude, da Anthropic), que escreveu a maior parte do código e da documentação e aparece como autor no histórico de alterações. O autor definiu os requisitos e as decisões, executou todos os testes e medições no próprio computador, validou cada etapa no navegador e apontou os defeitos corrigidos ao longo do trabalho, como a melancia não reconhecida, as "bananas sentadas" e a resposta inventada sobre o abacate.
 
 ## Estrutura do repositório
 
