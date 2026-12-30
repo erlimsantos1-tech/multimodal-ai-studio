@@ -129,6 +129,7 @@ Os testes automáticos rodam dentro do build de cada imagem: se um teste falha, 
 
 | Serviço | Variável | Padrão | Função |
 | --- | --- | --- | --- |
+| Interface (React) | nenhuma | | Em desenvolvimento, o Vite encaminha `/api` para `http://127.0.0.1:3000` (`web/vite.config.js`). Em produção, o nginx faz o mesmo para o serviço `api` (`web/nginx.conf`) |
 | API | `PORTA` | 3000 | Porta HTTP |
 | API | `MODELOS_DIR` | `/models` no container, `./.modelos` fora dele | Cache dos modelos e banco SQLite da base |
 | API | `TTS_URL` | `http://tts:5000` no Compose | Endereço do serviço de voz |
