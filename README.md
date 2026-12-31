@@ -113,6 +113,8 @@ docker compose up --build
 3. Escolha uma imagem JPG, PNG ou WebP de até 8 MB. Na primeira vez o navegador baixa o modelo de legenda e o guarda em cache.
 4. Leia a legenda e a tradução, ouça o áudio e faça uma pergunta à base de conhecimento.
 
+A instalação a partir do ZIP do repositório, em uma pasta nova, foi testada no computador do autor.
+
 Para parar: `Ctrl+C` e `docker compose down`. Os volumes `modelos` e `audios` preservam os modelos e o cache de áudio. Para apagar tudo: `docker compose down -v`.
 
 ### Containers
@@ -171,7 +173,7 @@ Quatro fotos do autor, feitas com celular, processadas no computador de teste. A
 | <img src="docs/exemplos/foto-ameixa.jpg" width="120" alt="Ameixa sobre uma bancada"> | "A maroon colored object on a marble surface." em 11,7 s | "Um objeto de cor marrom em uma superfície de mármore." em 0,2 s | [audio-ameixa.wav](docs/exemplos/audio-ameixa.wav): 3 s de fala, gerados em 2,9 s | [tela-ameixa.png](docs/exemplos/tela-ameixa.png) |
 | <img src="docs/exemplos/foto-abacate.jpg" width="120" alt="Abacate sobre uma bancada"> | "In this image we can see a green color object on the white color surface." em 26,2 s, na segunda tentativa | "Nesta imagem podemos ver um objeto de cor verde na superfície de cor branca." em 0,3 s | [audio-abacate.wav](docs/exemplos/audio-abacate.wav): 4 s de fala, gerados em 4,2 s | [tela-abacate.png](docs/exemplos/tela-abacate.png) |
 
-Os tempos são os exibidos nas telas. Os arquivos WAV do repositório foram gerados em uma execução separada do mesmo serviço de voz (`tts/app.py`, Kokoro, voz pf_dora), a partir das traduções da tabela: mono, 24 kHz.
+Os tempos são os exibidos nas telas. O arquivo `audio-maca.wav` foi baixado da tela do aplicativo. Os outros três foram gerados em uma execução separada do mesmo serviço de voz (`tts/app.py`, Kokoro, voz pf_dora), a partir das traduções da tabela. Todos são mono, 24 kHz.
 
 O que esses exemplos mostram:
 
